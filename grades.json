@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Aisha",
+    "scores": [
+      95,
+      88,
+      92
+    ],
+    "average": 91.67,
+    "grade": "A"
+  },
+  {
+    "name": "Bilal",
+    "scores": [
+      72,
+      65,
+      80
+    ],
+    "average": 72.33,
+    "grade": "C"
+  },
+  {
+    "name": "Chen",
+    "scores": [
+      58,
+      62,
+      49
+    ],
+    "average": 56.33,
+    "grade": "F"
+  },
+  {
+    "name": "Dara",
+    "scores": [
+      85,
+      91,
+      78
+    ],
+    "average": 84.67,
+    "grade": "B"
+  },
+  {
+    "name": "Eun-ji",
+    "scores": [
+      100,
+      97,
+      94
+    ],
+    "average": 97,
+    "grade": "A"
+  }
+]

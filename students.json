@@ -1,0 +1,7 @@
+[
+  { "name": "Aisha",  "scores": [95, 88, 92] },
+  { "name": "Bilal",  "scores": [72, 65, 80] },
+  { "name": "Chen",   "scores": [58, 62, 49] },
+  { "name": "Dara",   "scores": [85, 91, 78] },
+  { "name": "Eun-ji", "scores": [100, 97, 94] }
+]
