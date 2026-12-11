@@ -1,1 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade Calculator | Week 14_2</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#fff7fb;color:#5a3a3a;max-width:760px;margin:0 auto;padding:1.5rem 1rem;line-height:1.6}
+  h1{color:#762044}
+  textarea{width:100%;min-height:200px;font:14px monospace;padding:.6rem;border:2px solid #5a3a3a;border-radius:8px;box-sizing:border-box}
+  button{background:#ff8fb8;color:#fff;border:2px solid #5a3a3a;border-radius:8px;padding:.5rem 1.2rem;font-size:1rem;cursor:pointer;margin:.5rem .5rem .5rem 0}
+  button.ghost{background:#fff;color:#5a3a3a}
+  pre{background:#2e2024;color:#ffe6f0;padding:1rem;border-radius:8px;overflow-x:auto;min-height:3rem}
+  pre.bad{color:#ff9db8}
+  a{color:#a51f50}
+</style>
+</head>
+<body>
+<h1>Grade Calculator</h1>
+<p>Week 14_2 practice challenge. The real program is a Node.js command-line tool (<code>node grades.js</code>). This page runs the same grading logic in your browser.
+<a href="https://github.com/ps8023724-sys/grade-calculator">View the code on GitHub</a>.</p>
 
+<label for="input"><b>students.json</b> (edit it and press Run)</label>
+<textarea id="input" spellcheck="false"></textarea>
+<button id="run">Run grades.js</button>
+<button id="reset" class="ghost">Reset</button>
+<pre id="output">Press Run to calculate.</pre>
+
+<script>
+const SAMPLE = `[
+  { "name": "Aisha",  "scores": [95, 88, 92] },
+  { "name": "Bilal",  "scores": [72, 65, 80] },
+  { "name": "Chen",   "scores": [58, 62, 49] },
+  { "name": "Dara",   "scores": [85, 91, 78] },
+  { "name": "Eun-ji", "scores": [100, 97, 94] }
+]`;
+
+function letterGrade(avg) {
+  if (avg >= 90) return 'A';
+  if (avg >= 80) return 'B';
+  if (avg >= 70) return 'C';
+  if (avg >= 60) return 'D';
+  return 'F';
+}
+
+function validateStudent(s, index) {
+  const label = s && typeof s.name === 'string' ? s.name : 'student #' + (index + 1);
+  if (!s || typeof s.name !== 'string' || s.name.trim() === '') {
+    throw new Error('Student #' + (index + 1) + ' has no valid "name".');
+  }
+  if (!Array.isArray(s.scores) || s.scores.length === 0) {
+    throw new Error(label + ' needs a non-empty "scores" array.');
+  }
+  s.scores.forEach(function (n) {
+    if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 100) {
+      throw new Error(label + ' has an invalid score: ' + JSON.stringify(n) + ' (must be a number from 0 to 100).');
+    }
+  });
+}
+
+function calculate(students) {
+  if (!Array.isArray(students) || students.length === 0) {
+    throw new Error('students.json must contain a non-empty array.');
+  }
+  students.forEach(validateStudent);
+  return students.map(function (s) {
+    const sum = s.scores.reduce(function (a, b) { return a + b; }, 0);
+    const average = Math.round((sum / s.scores.length) * 100) / 100;
+    return { name: s.name, scores: s.scores, average: average, grade: letterGrade(sum / s.scores.length) };
+  });
+}
+
+function classAverage(results) {
+  const total = results.reduce(function (a, r) { return a + r.average; }, 0);
+  return Math.round((total / results.length) * 100) / 100;
+}
+
+function table(results) {
+  const nameW = Math.max(7, ...results.map(function (r) { return r.name.length; }));
+  const line = function (l, m, r) { return l + '─'.repeat(nameW + 2) + m + '─'.repeat(9) + m + '─'.repeat(7) + r; };
+  const row = function (a, b, c) { return '│ ' + a.padEnd(nameW) + ' │ ' + b.padStart(7) + ' │ ' + c.padStart(5) + ' │'; };
+  const lines = [line('┌', '┬', '┐'), row('Student', 'Average', 'Grade'), line('├', '┼', '┤')];
+  results.forEach(function (r) { lines.push(row(r.name, r.average.toFixed(2), r.grade)); });
+  lines.push(line('└', '┴', '┘'));
+  lines.push('Class average: ' + classAverage(results).toFixed(2));
+  return lines.join('\n');
+}
+
+const input = document.getElementById('input');
+const output = document.getElementById('output');
+input.value = SAMPLE;
+
+document.getElementById('run').onclick = function () {
+  output.className = '';
+  try {
+    let students;
+    try { students = JSON.parse(input.value); }
+    catch (e) { throw new Error('students.json is not valid JSON.'); }
+    output.textContent = table(calculate(students)) + '\nSaved results to grades.json';
+  } catch (err) {
+    output.className = 'bad';
+    output.textContent = 'Error: ' + err.message + '\nexit code: 1';
+  }
+};
+
+document.getElementById('reset').onclick = function () {
+  input.value = SAMPLE;
+  output.className = '';
+  output.textContent = 'Press Run to calculate.';
+};
+</script>
+</body>
+</html>
